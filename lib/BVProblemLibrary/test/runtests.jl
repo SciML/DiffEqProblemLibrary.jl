@@ -19,6 +19,7 @@ if TEST_GROUP == "Core" || TEST_GROUP == "All"
     @testset "Elastica" begin
         prob = elastica
         @test length(prob.u0) == 4
+        @test first(prob.u0) == 0.1
         @test prob.p == [-10.0, 0.0]
 
         u = copy(prob.u0)
@@ -29,12 +30,23 @@ if TEST_GROUP == "Core" || TEST_GROUP == "All"
             prob.f(du, u, prob.p, first(prob.tspan))
             du ≈ [0.25, -5.0, sqrt(3) / 2, 0.5]
         end
-
-        endpoints = [[0.1, 0.2, 0.3, 0.4], [0.5, 0.6, 0.7, 0.8]]
-        residual = fill!(similar(prob.u0), NaN)
         @test begin
-            prob.f.bc(residual, endpoints, prob.p, prob.tspan)
-            residual == [0.8, 0.6, 0.3, 0.4]
+            fill!(du, NaN)
+            prob.f(du, u, [-10.0, 4.0], first(prob.tspan))
+            du ≈ [0.25, -5.0 - 2 * sqrt(3), sqrt(3) / 2, 0.5]
+        end
+
+        u_a = [0.1, 0.2, 0.3, 0.4]
+        u_b = [0.5, 0.6, 0.7, 0.8]
+        res_a = fill(NaN, 2)
+        res_b = fill(NaN, 2)
+        @test begin
+            prob.f.bc[1](res_a, u_a, prob.p)
+            res_a == [0.3, 0.4]
+        end
+        @test begin
+            prob.f.bc[2](res_b, u_b, prob.p)
+            res_b == [0.8, 0.6]
         end
     end
 end

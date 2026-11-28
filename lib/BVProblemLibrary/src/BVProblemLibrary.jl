@@ -324,31 +324,33 @@ No analytical solution
 measles = BVProblem(measles_function, [0, 0, 0], measles_tspan)
 
 ################### elastica ############################
-function elastica_function!(du, u, p, t)
+function elastica_f!(du, u, p, t)
     ψ = u[1]
     ψ′ = u[2]
     du[1] = ψ′
     du[2] = p[1] * sin(ψ) - p[2] * cos(ψ)
     du[3] = cos(ψ)
-    du[4] = sin(ψ)
+    return du[4] = sin(ψ)
 end
-function elastica_bc!(residual, u, p, t)
-    residual[1] = u[end][4]
-    residual[2] = u[end][2]
-    residual[3] = u[1][3]
-    residual[4] = u[1][4]
+function elastica_bca!(res_a, u_a, p)
+    res_a[1] = u_a[3]
+    return res_a[2] = u_a[4]
 end
-
-tspan = (0, 1)
+function elastica_bcb!(res_b, u_b, p)
+    res_b[1] = u_b[4]
+    return res_b[2] = u_b[2]
+end
+elastica_function = BVPFunction(
+    elastica_f!, (elastica_bca!, elastica_bcb!),
+    bcresid_prototype = (zeros(2), zeros(2)), twopoint = Val(true)
+)
+elastica_tspan = (0, 1)
 
 # Use a small positive angle to perturb the straight configuration.
 @doc raw"""
     TODO: add docs for elastica
 """
-elastica = BVProblem(
-    elastica_function!, elastica_bc!, [0.1, 0.0, 0.0, 0.0], tspan,
-    [-10.0, 0.0]
-)
+elastica = BVProblem(elastica_function, [0.1, 0.0, 0.0, 0.0], elastica_tspan, [-10.0, 0.0])
 
 # Linear BVP Example Problems
 export prob_bvp_linear_1, prob_bvp_linear_2, prob_bvp_linear_3, prob_bvp_linear_4,
