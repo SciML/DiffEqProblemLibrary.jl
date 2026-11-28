@@ -1,17 +1,9 @@
-__precompile__(false)
-
 module ODEProblemLibrary
 
-using DiffEqBase
-using Latexify
-using ModelingToolkit
-
-using LinearAlgebra
-using Markdown
-using Random
-
-import RuntimeGeneratedFunctions
-RuntimeGeneratedFunctions.init(@__MODULE__)
+using DiffEqBase: DiffEqBase, ODEFunction, ODEProblem
+using LinearAlgebra: LinearAlgebra, Diagonal, I, SymTridiagonal, diagind, ldiv!, lmul!, mul!,
+    rmul!
+using Random: Random
 
 Random.seed!(100)
 
@@ -31,12 +23,13 @@ export prob_ode_linear, prob_ode_bigfloatlinear, prob_ode_2Dlinear,
     prob_ode_chen, prob_ode_rossler, prob_ode_rabinovich_fabrikant, prob_ode_sprott,
     prob_ode_hindmarsh_rose
 
+# Include all problem definitions
 include("ode_linear_prob.jl")
+include("nonlinchem.jl")
 include("ode_simple_nonlinear_prob.jl")
 include("brusselator_prob.jl")
 include("pollution_prob.jl")
 include("filament_prob.jl")
-include("nonlinchem.jl")
 include("strange_attractors.jl")
 
 end # module
