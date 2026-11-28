@@ -1,5 +1,6 @@
 using Pkg
 using BVProblemLibrary
+using DiffEqBase: ODEProblem, build_solution
 using SafeTestsets, Test
 
 const TEST_GROUP = get(ENV, "GROUP", "All")
@@ -38,15 +39,14 @@ if TEST_GROUP == "Core" || TEST_GROUP == "All"
 
         u_a = [0.1, 0.2, 0.3, 0.4]
         u_b = [0.5, 0.6, 0.7, 0.8]
-        res_a = fill(NaN, 2)
-        res_b = fill(NaN, 2)
+        times = [2.0, 2.5, 3.0]
+        ode_prob = ODEProblem(prob.f.f, prob.u0, (first(times), last(times)), prob.p)
+        sol = build_solution(ode_prob, nothing, times, [u_a, prob.u0, u_b])
+        @test prob.f.bcresid_prototype === nothing
+        residual = fill!(similar(prob.u0), NaN)
         @test begin
-            prob.f.bc[1](res_a, u_a, prob.p)
-            res_a == [0.3, 0.4]
-        end
-        @test begin
-            prob.f.bc[2](res_b, u_b, prob.p)
-            res_b == [0.8, 0.6]
+            prob.f.bc(residual, sol, prob.p, sol.t)
+            residual == [0.3, 0.4, 0.8, 0.6]
         end
     end
 end

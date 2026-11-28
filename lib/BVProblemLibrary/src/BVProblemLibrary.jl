@@ -332,25 +332,22 @@ function elastica_f!(du, u, p, t)
     du[3] = cos(ψ)
     return du[4] = sin(ψ)
 end
-function elastica_bca!(res_a, u_a, p)
-    res_a[1] = u_a[3]
-    return res_a[2] = u_a[4]
+function elastica_bc!(residual, sol, p, t)
+    u_a, u_b = sol(first(t)), sol(last(t))
+    residual[1] = u_a[3]
+    residual[2] = u_a[4]
+    residual[3] = u_b[4]
+    return residual[4] = u_b[2]
 end
-function elastica_bcb!(res_b, u_b, p)
-    res_b[1] = u_b[4]
-    return res_b[2] = u_b[2]
-end
-elastica_function = BVPFunction(
-    elastica_f!, (elastica_bca!, elastica_bcb!),
-    bcresid_prototype = (zeros(2), zeros(2)), twopoint = Val(true)
-)
 elastica_tspan = (0, 1)
 
 # Use a small positive angle to perturb the straight configuration.
 @doc raw"""
     TODO: add docs for elastica
 """
-elastica = BVProblem(elastica_function, [0.1, 0.0, 0.0, 0.0], elastica_tspan, [-10.0, 0.0])
+elastica = BVProblem(
+    elastica_f!, elastica_bc!, [0.1, 0.0, 0.0, 0.0], elastica_tspan, [-10.0, 0.0]
+)
 
 # Linear BVP Example Problems
 export prob_bvp_linear_1, prob_bvp_linear_2, prob_bvp_linear_3, prob_bvp_linear_4,
