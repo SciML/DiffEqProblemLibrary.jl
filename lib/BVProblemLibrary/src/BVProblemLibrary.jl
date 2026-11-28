@@ -382,10 +382,12 @@ end
 
 tspan = (0, 1)
 
+# Use a small positive angle to perturb the straight configuration.
 @doc raw"""
     TODO: add docs for elastica
 """
-elastica = BVProblem(elastica_function!, elastica_bc!, [-10, 0.0], tspan)
+elastica = BVProblem(elastica_function!, elastica_bc!, [0.1, 0.0, 0.0, 0.0], tspan,
+    [-10.0, 0.0])
 
 # Linear BVP Example Problems
 export prob_bvp_linear_1, prob_bvp_linear_2, prob_bvp_linear_3, prob_bvp_linear_4,
