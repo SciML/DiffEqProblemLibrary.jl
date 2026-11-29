@@ -90,9 +90,11 @@ prob_bvp_linear_1_oop = BVProblem(
 ################### linear_bvp2 ############################
 function prob_bvp_linear_2_analytic(u, λ, t)
     a = 1 / λ
+    x = (t - 1) * a
+    denominator = expm1(-a)
     return [
-        (1 - exp((t - 1) * a)) / (1 - exp(-a)),
-        -a * exp((t - 1) * a) / (1 - exp(-a)),
+        expm1(x) / denominator,
+        a * exp(x) / denominator,
     ]
 end
 function prob_bvp_linear_2_f!(du, u, p, t)

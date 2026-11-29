@@ -11,6 +11,10 @@ using Test: @test, @testset
     t = (left + right) / 2
     expected_derivative = -exp(t / p) / (p * expm1(1 / p))
     @test last(prob.f.analytic(nothing, p, t)) ≈ expected_derivative
+
+    for large_p in (1.0e16, 1.0e17)
+        @test prob.f.analytic(nothing, large_p, t) ≈ [0.5, -1.0]
+    end
 end
 
 @testset "Problem 3 at nonunit parameter" begin

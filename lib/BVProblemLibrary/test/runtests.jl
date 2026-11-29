@@ -17,6 +17,7 @@ if TEST_GROUP == "Core" || TEST_GROUP == "All"
     end
     @time @safetestset "Out-of-place linear BVP" include("linear_oop_convergence.jl")
     @time @safetestset "Linear BVP analytical references" include("linear_oop_reference.jl")
+    @time @safetestset "Linear BVP callback parity" include("linear_oop_callbacks.jl")
 end
 
 # Quality assurance: no undefined exports, stale dependencies, etc.
