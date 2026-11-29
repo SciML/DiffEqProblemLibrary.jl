@@ -89,9 +89,9 @@ prob_bvp_linear_1_oop = BVProblem(
 
 ################### linear_bvp2 ############################
 function prob_bvp_linear_2_analytic(u, λ, t)
-    a = 1 / sqrt(λ)
+    a = 1 / λ
     return [
-        (1 - exp((t - 1) * λ)) / (1 - exp(-a)),
+        (1 - exp((t - 1) * a)) / (1 - exp(-a)),
         -a * exp((t - 1) * a) / (1 - exp(-a)),
     ]
 end
@@ -180,13 +180,13 @@ function prob_bvp_linear_3_analytic(u, λ, t)
         -π * sin(π * t),
     ]
 end
-function prob_bvp_linear_3_f(t, u1, u2)
+function prob_bvp_linear_3_f(t, u1, u2, λ)
     return -(2 + cos(π * t)) * u2 + u1 - (1 + λ * π^2) * cos(π * t) -
         (2 + cos(π * t)) * π * sin(π * t)
 end
 function prob_bvp_linear_3_f!(du, u, p, t)
     du[1] = u[2]
-    return du[2] = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2])
+    return du[2] = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2], p)
 end
 function prob_bvp_linear_3_bca!(res_a, u_a, p)
     return res_a[1] = u_a[1] + 1
@@ -248,7 +248,7 @@ prob_bvp_linear_3 = BVProblem(
 # OOP
 function prob_bvp_linear_3_f_oop(u, p, t)
     du1 = u[2]
-    du2 = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2])
+    du2 = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2], p)
     return [du1, du2]
 end
 function prob_bvp_linear_3_bca(u_a, p)
