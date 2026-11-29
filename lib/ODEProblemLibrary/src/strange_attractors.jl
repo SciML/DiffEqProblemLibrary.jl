@@ -2,212 +2,385 @@
 # https://en.wikipedia.org/wiki/List_of_chaotic_maps
 # Opted for the equations as reported in papers
 
-# Thomas
-@parameters t b=0.208186
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+## Thomas
 
-eqs = [D(x) ~ sin(y) - b * x,
-    D(y) ~ sin(z) - b * y,
-    D(z) ~ sin(x) - b * z]
+function thomas_eqs(du, u, p, t)
+    x, y, z = u
+    b = p[1]
+    du[1] = sin(y) - b * x
+    du[2] = sin(z) - b * y
+    return du[3] = sin(x) - b * z
+end
 
-@named thomas = ODESystem(eqs)
+"""
+    thomas
 
+`ODEFunction` for Thomas' cyclically symmetric attractor.
+
+# Example
+
+```julia
+using ODEProblemLibrary
+
+f = thomas
+prob = prob_ode_thomas
+```
+"""
+thomas = ODEFunction(thomas_eqs)
 """
 Thomas' cyclically symmetric attractor equations
 
 ```math
-$(latexify(thomas))
+\\begin{align*}
+\\frac{dx}{dt} &= \\sin(y) - bx \\\\
+\\frac{dy}{dt} &= \\sin(z) - by \\\\
+\\frac{dz}{dt} &= \\sin(x) - bz
+\\end{align*}
 ```
+
+with parameter ``b = 0.208186`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://www.worldscientific.com/doi/abs/10.1142/S0218127499001383)
 
 [Wikipedia](https://en.wikipedia.org/wiki/Thomas%27_cyclically_symmetric_attractor)
 """
-prob_ode_thomas = ODEProblem(thomas, [], (0.0, 1.0))
+prob_ode_thomas = ODEProblem(thomas, [1.0, 0.0, 0.0], (0.0, 1.0), [0.208186])
 
-# Lorenz
-@parameters t σ=10 ρ=28 β=8 / 3
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+## Lorenz
 
-eqs = [D(x) ~ σ * (y - x),
-    D(y) ~ x * (ρ - z) - y,
-    D(z) ~ x * y - β * z]
+function lorenz_eqs(du, u, p, t)
+    x, y, z = u
+    σ, ρ, β = p
+    du[1] = σ * (y - x)
+    du[2] = x * (ρ - z) - y
+    return du[3] = x * y - β * z
+end
 
-@named lorenz = ODESystem(eqs)
+"""
+    lorenz
 
+`ODEFunction` for the Lorenz system.
+
+# Example
+
+```julia
+using ODEProblemLibrary
+
+f = lorenz
+prob = prob_ode_lorenz
+```
+"""
+lorenz = ODEFunction(lorenz_eqs)
 """
 Lorenz equations
 
 ```math
-$(latexify(lorenz))
+\\begin{align*}
+\\frac{dx}{dt} &= σ(y - x) \\\\
+\\frac{dy}{dt} &= x(ρ - z) - y \\\\
+\\frac{dz}{dt} &= xy - βz
+\\end{align*}
 ```
+
+with parameters ``σ=10, ρ=28, β=8/3`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml)
 
 [Wikipedia](https://en.wikipedia.org/wiki/Lorenz_system)
 """
-prob_ode_lorenz = ODEProblem(lorenz, [], (0.0, 1.0))
+prob_ode_lorenz = ODEProblem(lorenz, [1.0, 0.0, 0.0], (0.0, 1.0), [10.0, 28.0, 8 / 3])
 
-# Aizawa
-@parameters t a=0.95 b=0.7 c=0.6 d=3.5 e=0.25 f=0.1
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+## Aizawa
 
-eqs = [D(x) ~ (z - b) * x - d * y,
-    D(y) ~ d * x + (z - b) * y,
-    D(z) ~ c + a * z - z^3 / 3 - (x^2 + y^2) * (1 + e * z) + f * z * x^3]
+function aizawa_eqs(du, u, p, t)
+    x, y, z = u
+    a, b, c, d, e, f = p
+    du[1] = (z - b) * x - d * y
+    du[2] = d * x + (z - b) * y
+    return du[3] = c + a * z - z^3 / 3 - (x^2 + y^2) * (1 + e * z) + f * z * x^3
+end
 
-@named aizawa = ODESystem(eqs)
+"""
+    aizawa
 
+`ODEFunction` for the Aizawa attractor.
+
+# Example
+
+```julia
+using ODEProblemLibrary
+
+f = aizawa
+prob = prob_ode_aizawa
+```
+"""
+aizawa = ODEFunction(aizawa_eqs)
 """
 Aizawa equations
 
 ```math
-$(latexify(aizawa))
+\\begin{align*}
+\\frac{dx}{dt} &= (z - b)x - dy \\\\
+\\frac{dy}{dt} &= dx + (z - b)y \\\\
+\\frac{dz}{dt} &= c + az - \\frac{z^3}{3} - (x^2 + y^2)(1 + ez) + fzx^3
+\\end{align*}
 ```
 
+with parameters ``a=0.95, b=0.7, c=0.6, d=3.5, e=0.25, f=0.1`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
+
 [Reference](https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml)
+"""
+prob_ode_aizawa = ODEProblem(aizawa, [1.0, 0.0, 0.0], (0.0, 1.0), [0.95, 0.7, 0.6, 3.5, 0.25, 0.1])
+
+## Dadras
+
+function dadras_eqs(du, u, p, t)
+    x, y, z = u
+    a, b, c, d, e = p
+    du[1] = y - a * x + b * y * z
+    du[2] = c * y - x * z + z
+    return du[3] = d * x * y - e * z
+end
 
 """
-prob_ode_aizawa = ODEProblem(aizawa, [], (0.0, 1.0))
+    dadras
 
-# Dadras
-@parameters t a=3 b=2.7 c=1.7 d=2 e=9
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+`ODEFunction` for the Dadras attractor.
 
-eqs = [D(x) ~ y - a * x + b * y * z,
-    D(y) ~ c * y - x * z + z,
-    D(z) ~ d * x * y - e * z]
+# Example
 
-@named dadras = ODESystem(eqs)
+```julia
+using ODEProblemLibrary
 
+f = dadras
+prob = prob_ode_dadras
+```
+"""
+dadras = ODEFunction(dadras_eqs)
 """
 Dadras equations
 
 ```math
-$(latexify(dadras))
+\\begin{align*}
+\\frac{dx}{dt} &= y - ax + byz \\\\
+\\frac{dy}{dt} &= cy - xz + z \\\\
+\\frac{dz}{dt} &= dxy - ez
+\\end{align*}
 ```
+
+with parameters ``a=3, b=2.7, c=1.7, d=2, e=9`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://www.sciencedirect.com/science/article/abs/pii/S0375960109009591)
+"""
+prob_ode_dadras = ODEProblem(dadras, [1.0, 0.0, 0.0], (0.0, 1.0), [3.0, 2.7, 1.7, 2.0, 9.0])
+
+## Chen
+
+function chen_eqs(du, u, p, t)
+    x, y, z = u
+    a, b, c = p
+    du[1] = a * (y - x)
+    du[2] = (c - a) * x - x * z + c * y
+    return du[3] = x * y - b * z
+end
 
 """
-prob_ode_dadras = ODEProblem(dadras, [], (0.0, 1.0))
+    chen
 
-# chen
-@parameters t a=35 b=3 c=28
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+`ODEFunction` for the Chen system.
 
-eqs = [D(x) ~ a * (y - x),
-    D(y) ~ (c - a) * x - x * z + c * y,
-    D(z) ~ x * y - b * z]
+# Example
 
-@named chen = ODESystem(eqs)
+```julia
+using ODEProblemLibrary
 
+f = chen
+prob = prob_ode_chen
+```
 """
-chen equations
+chen = ODEFunction(chen_eqs)
+"""
+Chen equations
 
 ```math
-$(latexify(chen))
+\\begin{align*}
+\\frac{dx}{dt} &= a(y - x) \\\\
+\\frac{dy}{dt} &= (c - a)x - xz + cy \\\\
+\\frac{dz}{dt} &= xy - bz
+\\end{align*}
 ```
+
+with parameters ``a=35, b=3, c=28`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://www.worldscientific.com/doi/abs/10.1142/S0218127499001024)
+"""
+prob_ode_chen = ODEProblem(chen, [1.0, 0.0, 0.0], (0.0, 1.0), [35.0, 3.0, 28.0])
+
+## Rössler
+
+function rossler_eqs(du, u, p, t)
+    x, y, z = u
+    a, b, c = p
+    du[1] = -(y + z)
+    du[2] = x + a * y
+    return du[3] = b + z * (x - c)
+end
 
 """
-prob_ode_chen = ODEProblem(chen, [], (0.0, 1.0))
+    rossler
 
-# rossler
-@parameters t a=0.2 b=0.2 c=5.7
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+`ODEFunction` for the Rossler attractor.
 
-eqs = [D(x) ~ -(y + z),
-    D(y) ~ x + a * y,
-    D(z) ~ b + z * (x - c)]
+# Example
 
-@named rossler = ODESystem(eqs)
+```julia
+using ODEProblemLibrary
 
+f = rossler
+prob = prob_ode_rossler
+```
 """
-rossler equations
+rossler = ODEFunction(rossler_eqs)
+"""
+Rössler equations
 
 ```math
-$(latexify(rossler))
+\\begin{align*}
+\\frac{dx}{dt} &= -(y + z) \\\\
+\\frac{dy}{dt} &= x + ay \\\\
+\\frac{dz}{dt} &= b + z(x - c)
+\\end{align*}
 ```
+
+with parameters ``a=0.2, b=0.2, c=5.7`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://www.sciencedirect.com/science/article/abs/pii/0375960176901018)
 [Wikipedia](https://en.wikipedia.org/wiki/R%C3%B6ssler_attractor)
+"""
+prob_ode_rossler = ODEProblem(rossler, [1.0, 0.0, 0.0], (0.0, 1.0), [0.2, 0.2, 5.7])
+
+## Rabinovich-Fabrikant
+
+function rabinovich_fabrikant_eqs(du, u, p, t)
+    x, y, z = u
+    a, b = p
+    du[1] = y * (z - 1 + x^2) + b * x
+    du[2] = x * (3 * z + 1 - x^2) + b * y
+    return du[3] = -2 * z * (a + x * y)
+end
 
 """
-prob_ode_rossler = ODEProblem(rossler, [], (0.0, 1.0))
+    rabinovich_fabrikant
 
-# rabinovich_fabrikant
-@parameters t a=0.14 b=0.10
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+`ODEFunction` for the Rabinovich-Fabrikant system.
 
-eqs = [D(x) ~ y * (z - 1 + x^2) + b * x,
-    D(y) ~ x * (3 * z + 1 - x^2) + b * y,
-    D(z) ~ -2 * z * (a + x * y)]
+# Example
 
-@named rabinovich_fabrikant = ODESystem(eqs)
+```julia
+using ODEProblemLibrary
 
+f = rabinovich_fabrikant
+prob = prob_ode_rabinovich_fabrikant
+```
 """
-rabinovich_fabrikant equations
+rabinovich_fabrikant = ODEFunction(rabinovich_fabrikant_eqs)
+"""
+Rabinovich-Fabrikant equations
 
 ```math
-$(latexify(rabinovich_fabrikant))
+\\begin{align*}
+\\frac{dx}{dt} &= y(z - 1 + x^2) + bx \\\\
+\\frac{dy}{dt} &= x(3z + 1 - x^2) + by \\\\
+\\frac{dz}{dt} &= -2z(a + xy)
+\\end{align*}
 ```
+
+with parameters ``a=0.14, b=0.10`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://en.wikipedia.org/wiki/Rabinovich%E2%80%93Fabrikant_equations)
+"""
+prob_ode_rabinovich_fabrikant = ODEProblem(rabinovich_fabrikant, [1.0, 0.0, 0.0], (0.0, 1.0), [0.14, 0.1])
+
+## Sprott
+
+function sprott_eqs(du, u, p, t)
+    x, y, z = u
+    a, b = p
+    du[1] = y + a * x * y + x * z
+    du[2] = 1 - b * x^2 + y * z
+    return du[3] = x - x^2 - y^2
+end
 
 """
-prob_ode_rabinovich_fabrikant = ODEProblem(rabinovich_fabrikant, [], (0.0, 1.0))
+    sprott
 
-# sprott
-@parameters t a=2.07 b=1.79
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+`ODEFunction` for the Sprott attractor.
 
-eqs = [D(x) ~ y + a * x * y + x * z,
-    D(y) ~ 1 - b * x^2 + y * z,
-    D(z) ~ x - x^2 - y^2]
+# Example
 
-@named sprott = ODESystem(eqs)
+```julia
+using ODEProblemLibrary
 
+f = sprott
+prob = prob_ode_sprott
+```
 """
-sprott equations
+sprott = ODEFunction(sprott_eqs)
+"""
+Sprott equations
 
 ```math
-$(latexify(sprott))
+\\begin{align*}
+\\frac{dx}{dt} &= y + axy + xz \\\\
+\\frac{dy}{dt} &= 1 - bx^2 + yz \\\\
+\\frac{dz}{dt} &= x - x^2 - y^2
+\\end{align*}
 ```
+
+with parameters ``a=2.07, b=1.79`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
 [Reference](https://sprott.physics.wisc.edu/pubs/paper423.pdf)
+"""
+prob_ode_sprott = ODEProblem(sprott, [1.0, 0.0, 0.0], (0.0, 1.0), [2.07, 1.79])
+
+## Hindmarsh-Rose
+
+function hindmarsh_rose_eqs(du, u, p, t)
+    x, y, z = u
+    a, b, c, d, r, s, xr, i = p
+    du[1] = y - a * x^3 + b * x^2 - z + i
+    du[2] = c - d * x^2 - y
+    return du[3] = r * (s * (x - xr) - z)
+end
 
 """
-prob_ode_sprott = ODEProblem(sprott, [], (0.0, 1.0))
+    hindmarsh_rose
 
-# hindmarsh_rose
-@parameters t a=1 b=3 c=1 d=5 r=1e-2 s=4 xr=-8 / 5 i=5
-@variables x(t)=1 y(t)=0 z(t)=0
-D = Differential(t)
+`ODEFunction` for the Hindmarsh-Rose neuron model.
 
-eqs = [D(x) ~ y - a * x^3 + b * x^2 - z + i,
-    D(y) ~ c - d * x^2 - y,
-    D(z) ~ r * (s * (x - xr) - z)]
+# Example
 
-@named hindmarsh_rose = ODESystem(eqs)
+```julia
+using ODEProblemLibrary
 
+f = hindmarsh_rose
+prob = prob_ode_hindmarsh_rose
+```
 """
-hindmarsh_rose equations
+hindmarsh_rose = ODEFunction(hindmarsh_rose_eqs)
+"""
+Hindmarsh-Rose equations
 
 ```math
-$(latexify(hindmarsh_rose))
+\\begin{align*}
+\\frac{dx}{dt} &= y - ax^3 + bx^2 - z + i \\\\
+\\frac{dy}{dt} &= c - dx^2 - y \\\\
+\\frac{dz}{dt} &= r(s(x - x_r) - z)
+\\end{align*}
 ```
 
-[Reference](https://en.wikipedia.org/wiki/Hindmarsh%E2%80%93Rose_model)
+with parameters ``a=1, b=3, c=1, d=5, r=10^{-2}, s=4, x_r=-8/5, i=5`` and initial conditions ``x(0)=1, y(0)=0, z(0)=0``
 
+[Reference](https://en.wikipedia.org/wiki/Hindmarsh%E2%80%93Rose_model)
 """
-prob_ode_hindmarsh_rose = ODEProblem(hindmarsh_rose, [], (0.0, 1.0))
+prob_ode_hindmarsh_rose = ODEProblem(hindmarsh_rose, [1.0, 0.0, 0.0], (0.0, 1.0), [1.0, 3.0, 1.0, 5.0, 1.0e-2, 4.0, -8 / 5, 5.0])
