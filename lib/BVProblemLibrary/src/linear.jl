@@ -64,12 +64,37 @@ prob_bvp_linear_1 = BVProblem(
     λ
 )
 
+#### Out Of Place (OOP) version
+function prob_bvp_linear_1_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * u[1]
+    return [du1, du2]
+end
+function prob_bvp_linear_1_bca(u_a, p)
+    return [u_a[1] - 1]
+end
+function prob_bvp_linear_1_bcb(u_b, p)
+    return [u_b[1]]
+end
+prob_bvp_linear_1_function_oop = BVPFunction(
+    prob_bvp_linear_1_f_oop, (prob_bvp_linear_1_bca, prob_bvp_linear_1_bcb),
+    analytic = prob_bvp_linear_1_analytic, bcresid_prototype = (zeros(1), zeros(1)), twopoint = Val(true)
+)
+prob_bvp_linear_1_oop = BVProblem(
+    prob_bvp_linear_1_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_1_tspan,
+    λ
+)
+
 ################### linear_bvp2 ############################
 function prob_bvp_linear_2_analytic(u, λ, t)
-    a = 1 / sqrt(λ)
+    a = 1 / λ
+    x = (t - 1) * a
+    denominator = expm1(-a)
     return [
-        (1 - exp((t - 1) * λ)) / (1 - exp(-a)),
-        -a * exp((t - 1) * a) / (1 - exp(-a)),
+        expm1(x) / denominator,
+        a * exp(x) / denominator,
     ]
 end
 function prob_bvp_linear_2_f!(du, u, p, t)
@@ -127,6 +152,29 @@ prob_bvp_linear_2 = BVProblem(
     λ
 )
 
+### OOP version
+function prob_bvp_linear_2_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * u[2]
+    return [du1, du2]
+end
+function prob_bvp_linear_2_bca(u_a, p)
+    return [u_a[1] - 1]
+end
+function prob_bvp_linear_2_bcb(u_b, p)
+    return [u_b[1]]
+end
+prob_bvp_linear_2_function_oop = BVPFunction(
+    prob_bvp_linear_2_f_oop, (prob_bvp_linear_2_bca, prob_bvp_linear_2_bcb),
+    analytic = prob_bvp_linear_2_analytic, bcresid_prototype = (zeros(1), zeros(1)), twopoint = Val(true)
+)
+prob_bvp_linear_2_oop = BVProblem(
+    prob_bvp_linear_2_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_2_tspan,
+    λ
+)
+
 ################### linear_bvp3 ############################
 function prob_bvp_linear_3_analytic(u, λ, t)
     return [
@@ -134,13 +182,13 @@ function prob_bvp_linear_3_analytic(u, λ, t)
         -π * sin(π * t),
     ]
 end
-function prob_bvp_linear_3_f(t, u1, u2)
+function prob_bvp_linear_3_f(t, u1, u2, λ)
     return -(2 + cos(π * t)) * u2 + u1 - (1 + λ * π^2) * cos(π * t) -
         (2 + cos(π * t)) * π * sin(π * t)
 end
 function prob_bvp_linear_3_f!(du, u, p, t)
     du[1] = u[2]
-    return du[2] = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2])
+    return du[2] = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2], p)
 end
 function prob_bvp_linear_3_bca!(res_a, u_a, p)
     return res_a[1] = u_a[1] + 1
@@ -194,6 +242,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_3 = BVProblem(
     prob_bvp_linear_3_function,
+    [1.0, 0.0],
+    prob_bvp_linear_3_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_3_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_3_f(t, u[1], u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_3_bca(u_a, p)
+    return [u_a[1] + 1]
+end
+function prob_bvp_linear_3_bcb(u_b, p)
+    return [u_b[1] + 1]
+end
+prob_bvp_linear_3_function_oop = BVPFunction(
+    prob_bvp_linear_3_f_oop, (prob_bvp_linear_3_bca, prob_bvp_linear_3_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_3_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_3_oop = BVProblem(
+    prob_bvp_linear_3_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_3_tspan,
     λ
@@ -271,6 +342,29 @@ prob_bvp_linear_4 = BVProblem(
     λ
 )
 
+#### OOP
+function prob_bvp_linear_4_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_4_f(u[1], u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_4_bca(u_a, p)
+    return [u_a[1] - 1 - exp(-2)]
+end
+function prob_bvp_linear_4_bcb(u_b, p)
+    return [u_b[1] - 1 - exp(-2 * (1 + p) / p)]
+end
+prob_bvp_linear_4_function_oop = BVPFunction(
+    prob_bvp_linear_4_f_oop, (prob_bvp_linear_4_bca, prob_bvp_linear_4_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_4_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_4_oop = BVProblem(
+    prob_bvp_linear_4_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_4_tspan,
+    λ
+)
+
 ################### linear_bvp5 ############################
 function prob_bvp_linear_5_analytic(u, λ, t)
     return [
@@ -342,6 +436,29 @@ prob_bvp_linear_5 = BVProblem(
     λ
 )
 
+# OOP
+function prob_bvp_linear_5_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_5_f(t, u[1], u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_5_bca(u_a, p)
+    return [u_a[1] + 1]
+end
+function prob_bvp_linear_5_bcb(u_b, p)
+    return [u_b[1] + 1]
+end
+prob_bvp_linear_5_function_oop = BVPFunction(
+    prob_bvp_linear_5_f_oop, (prob_bvp_linear_5_bca, prob_bvp_linear_5_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_5_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_5_oop = BVProblem(
+    prob_bvp_linear_5_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_5_tspan,
+    λ
+)
+
 ################### linear_bvp6 ############################
 function prob_bvp_linear_6_analytic(u, λ, t)
     return [
@@ -407,6 +524,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_6 = BVProblem(
     prob_bvp_linear_6_function,
+    [1.0, 0.0],
+    prob_bvp_linear_6_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_6_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_6_f(t, u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_6_bca(u_a, p)
+    return [u_a[1] + 2]
+end
+function prob_bvp_linear_6_bcb(u_b, p)
+    return [u_b[1]]
+end
+prob_bvp_linear_6_function_oop = BVPFunction(
+    prob_bvp_linear_6_f_oop, (prob_bvp_linear_6_bca, prob_bvp_linear_6_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_6_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_6_oop = BVProblem(
+    prob_bvp_linear_6_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_6_tspan,
     λ
@@ -490,12 +630,37 @@ prob_bvp_linear_7 = BVProblem(
     λ
 )
 
+### OOP
+function prob_bvp_linear_7_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_7_f(t, u[1], u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_7_bca(u_a, p)
+    return [u_a[1] + 1]
+end
+function prob_bvp_linear_7_bcb(u_b, p)
+    return [u_b[1] - 1]
+end
+prob_bvp_linear_7_function_oop = BVPFunction(
+    prob_bvp_linear_7_f_oop, (prob_bvp_linear_7_bca, prob_bvp_linear_7_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_7_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_7_oop = BVProblem(
+    prob_bvp_linear_7_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_7_tspan,
+    λ
+)
+
 ################### linear_bvp8 ############################
 function prob_bvp_linear_8_analytic(u, λ, t)
     a = 1 / λ
+    x = -t * a
+    denominator = expm1(-a)
     return [
-        (2 - exp(-a) - exp(-t * a)) / (1 - exp(-a)),
-        a * exp(-t * a) / (1 - exp(-a)),
+        1 + expm1(x) / denominator,
+        -a * exp(x) / denominator,
     ]
 end
 function prob_bvp_linear_8_f!(du, u, p, t)
@@ -548,6 +713,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_8 = BVProblem(
     prob_bvp_linear_8_function,
+    [1.0, 0.0],
+    prob_bvp_linear_8_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_8_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = -1 / p * u[2]
+    return [du1, du2]
+end
+function prob_bvp_linear_8_bca(u_a, p)
+    return [u_a[1] - 1]
+end
+function prob_bvp_linear_8_bcb(u_b, p)
+    return [u_b[1] - 2]
+end
+prob_bvp_linear_8_function_oop = BVPFunction(
+    prob_bvp_linear_8_f_oop, (prob_bvp_linear_8_bca, prob_bvp_linear_8_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_8_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_8_oop = BVProblem(
+    prob_bvp_linear_8_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_8_tspan,
     λ
@@ -622,6 +810,29 @@ prob_bvp_linear_9 = BVProblem(
     λ
 )
 
+# OOP
+function prob_bvp_linear_9_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / (p + t^2) * prob_bvp_linear_9_f(t, u[1], u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_9_bca(u_a, p)
+    return [u_a[1] - 1 / (1 + p)]
+end
+function prob_bvp_linear_9_bcb(u_b, p)
+    return [u_b[1] - 1 / (1 + p)]
+end
+prob_bvp_linear_9_function_oop = BVPFunction(
+    prob_bvp_linear_9_f_oop, (prob_bvp_linear_9_bca, prob_bvp_linear_9_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_9_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_9_oop = BVProblem(
+    prob_bvp_linear_9_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_9_tspan,
+    λ
+)
+
 ################### linear_bvp10 ############################
 function prob_bvp_linear_10_analytic(u, λ, t)
     a = 1 / sqrt(2 * λ)
@@ -681,6 +892,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_10 = BVProblem(
     prob_bvp_linear_10_function,
+    [1.0, 0.0],
+    prob_bvp_linear_10_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_10_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_10_f(t, u[2], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_10_bca(u_a, p)
+    return [u_a[1]]
+end
+function prob_bvp_linear_10_bcb(u_b, p)
+    return [u_b[1] - 2]
+end
+prob_bvp_linear_10_function_oop = BVPFunction(
+    prob_bvp_linear_10_f_oop, (prob_bvp_linear_10_bca, prob_bvp_linear_10_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_10_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_10_oop = BVProblem(
+    prob_bvp_linear_10_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_10_tspan,
     λ
@@ -755,13 +989,39 @@ prob_bvp_linear_11 = BVProblem(
     λ
 )
 
+# OOP
+function prob_bvp_linear_11_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_11_f(t, u[1], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_11_bca(u_a, p)
+    return [u_a[1] + 1]
+end
+function prob_bvp_linear_11_bcb(u_b, p)
+    return [u_b[1] + 1]
+end
+prob_bvp_linear_11_function_oop = BVPFunction(
+    prob_bvp_linear_11_f_oop, (prob_bvp_linear_11_bca, prob_bvp_linear_11_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_11_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_11_oop = BVProblem(
+    prob_bvp_linear_11_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_11_tspan,
+    λ
+)
+
 ################### linear_bvp12 ############################
 function prob_bvp_linear_12_analytic(u, λ, t)
     a = 1 / sqrt(λ)
+    # Divide the exponential terms by exp(2a) before evaluating them.
+    scale = exp((t - 1) * a)
+    reflected = -2 * (t + 1) * a
+    denominator = -expm1(-4 * a)
     return [
-        cos(π * t) + (exp((t + 1) * a) - exp((-t - 1) * a)) / (exp(2 * a) - exp(-2 * a)),
-        -π * sin(π * t) +
-            (a * exp((t + 1) * a) + a * exp((-t - 1) * a)) / (exp(2 * a) - exp(-2 * a)),
+        cos(π * t) - scale * expm1(reflected) / denominator,
+        -π * sin(π * t) + a * scale * (1 + exp(reflected)) / denominator,
     ]
 end
 prob_bvp_linear_12_f(t, u1, λ) = u1 - (1 + λ * π^2) * cos(π * t)
@@ -821,6 +1081,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_12 = BVProblem(
     prob_bvp_linear_12_function,
+    [1.0, 0.0],
+    prob_bvp_linear_12_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_12_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_12_f(t, u[1], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_12_bca(u_a, p)
+    return [u_a[1] + 1]
+end
+function prob_bvp_linear_12_bcb(u_b, p)
+    return [u_b[1]]
+end
+prob_bvp_linear_12_function_oop = BVPFunction(
+    prob_bvp_linear_12_f_oop, (prob_bvp_linear_12_bca, prob_bvp_linear_12_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_12_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_12_oop = BVProblem(
+    prob_bvp_linear_12_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_12_tspan,
     λ
@@ -891,6 +1174,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_13 = BVProblem(
     prob_bvp_linear_13_function,
+    [1.0, 0.0],
+    prob_bvp_linear_13_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_13_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_13_f(t, u[1], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_13_bca(u_a, p)
+    return [u_a[1]]
+end
+function prob_bvp_linear_13_bcb(u_b, p)
+    return [u_b[1] + 1 - exp(-2 / sqrt(p))]
+end
+prob_bvp_linear_13_function_oop = BVPFunction(
+    prob_bvp_linear_13_f_oop, (prob_bvp_linear_13_bca, prob_bvp_linear_13_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_13_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_13_oop = BVProblem(
+    prob_bvp_linear_13_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_13_tspan,
     λ
@@ -967,6 +1273,29 @@ prob_bvp_linear_14 = BVProblem(
     λ
 )
 
+# OOP
+function prob_bvp_linear_14_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_14_f(t, u[1], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_14_bca(u_a, p)
+    return [u_a[1] - exp(-2 / sqrt(p))]
+end
+function prob_bvp_linear_14_bcb(u_b, p)
+    return [u_b[1] - exp(-2 / sqrt(p))]
+end
+prob_bvp_linear_14_function_oop = BVPFunction(
+    prob_bvp_linear_14_f_oop, (prob_bvp_linear_14_bca, prob_bvp_linear_14_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_14_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_14_oop = BVProblem(
+    prob_bvp_linear_14_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_14_tspan,
+    λ
+)
+
 ################### linear_bvp15 ############################
 # No analytical solution
 prob_bvp_linear_15_f(t, u1, λ) = t * u1
@@ -1013,6 +1342,29 @@ No analytical solution
 """
 prob_bvp_linear_15 = BVProblem(
     prob_bvp_linear_15_function,
+    [1.0, 0.0],
+    prob_bvp_linear_15_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_15_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = 1 / p * prob_bvp_linear_15_f(t, u[1], p)
+    return [du1, du2]
+end
+function prob_bvp_linear_15_bca(u_a, p)
+    return [u_a[1] - 1]
+end
+function prob_bvp_linear_15_bcb(u_b, p)
+    return [u_b[1] - 1]
+end
+prob_bvp_linear_15_function_oop = BVPFunction(
+    prob_bvp_linear_15_f_oop, (prob_bvp_linear_15_bca, prob_bvp_linear_15_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), twopoint = Val(true)
+)
+prob_bvp_linear_15_oop = BVProblem(
+    prob_bvp_linear_15_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_15_tspan,
     λ
@@ -1087,6 +1439,29 @@ prob_bvp_linear_16 = BVProblem(
     λ
 )
 
+# OOP
+function prob_bvp_linear_16_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = -1 / p^2 * π^2 * u[1] / 4
+    return [du1, du2]
+end
+function prob_bvp_linear_16_bca(u_a, p)
+    return [u_a[1]]
+end
+function prob_bvp_linear_16_bcb(u_b, p)
+    return [u_b[1] - sin(π / (2 * p))]
+end
+prob_bvp_linear_16_function_oop = BVPFunction(
+    prob_bvp_linear_16_f_oop, (prob_bvp_linear_16_bca, prob_bvp_linear_16_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_16_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_16_oop = BVProblem(
+    prob_bvp_linear_16_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_16_tspan,
+    λ
+)
+
 ################### linear_bvp17 ############################
 function prob_bvp_linear_17_analytic(u, λ, t)
     return [
@@ -1156,6 +1531,29 @@ prob_bvp_linear_17 = BVProblem(
     λ
 )
 
+# OOP
+function prob_bvp_linear_17_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = -3 * p * u[1] / (p + t^2)^2
+    return [du1, du2]
+end
+function prob_bvp_linear_17_bca(u_a, p)
+    return [u_a[1] + 0.1 / sqrt(p + 0.01)]
+end
+function prob_bvp_linear_17_bcb(u_b, p)
+    return [u_b[1] - 0.1 / sqrt(p + 0.01)]
+end
+prob_bvp_linear_17_function_oop = BVPFunction(
+    prob_bvp_linear_17_f_oop, (prob_bvp_linear_17_bca, prob_bvp_linear_17_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_17_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_17_oop = BVProblem(
+    prob_bvp_linear_17_function_oop,
+    [1.0, 0.0],
+    prob_bvp_linear_17_tspan,
+    λ
+)
+
 ################### linear_bvp18 ############################
 function prob_bvp_linear_18_analytic(u, λ, t)
     a = -1 / λ
@@ -1214,6 +1612,29 @@ y_2(t) &= y_1'(t)
 """
 prob_bvp_linear_18 = BVProblem(
     prob_bvp_linear_18_function,
+    [1.0, 0.0],
+    prob_bvp_linear_18_tspan,
+    λ
+)
+
+# OOP
+function prob_bvp_linear_18_f_oop(u, p, t)
+    du1 = u[2]
+    du2 = -1 / p * u[2]
+    return [du1, du2]
+end
+function prob_bvp_linear_18_bca(u_a, p)
+    return [u_a[1] - 1]
+end
+function prob_bvp_linear_18_bcb(u_b, p)
+    return [u_b[1] - exp(-1 / p)]
+end
+prob_bvp_linear_18_function_oop = BVPFunction(
+    prob_bvp_linear_18_f_oop, (prob_bvp_linear_18_bca, prob_bvp_linear_18_bcb),
+    bcresid_prototype = (zeros(1), zeros(1)), analytic = prob_bvp_linear_18_analytic, twopoint = Val(true)
+)
+prob_bvp_linear_18_oop = BVProblem(
+    prob_bvp_linear_18_function_oop,
     [1.0, 0.0],
     prob_bvp_linear_18_tspan,
     λ

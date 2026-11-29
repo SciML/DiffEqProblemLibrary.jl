@@ -7,7 +7,9 @@ DiffEqBase = "2b5f629d-d688-5b77-993f-72d75c75574e"
 SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 
 [compat]
+BoundaryValueDiffEqMIRK = "1"
 DiffEqBase = "7"
+DiffEqDevTools = "3"
 Pkg = "1.10"
 SafeTestsets = "0.1"
 SpecialFunctions = "2.3"
@@ -16,10 +18,12 @@ SciMLTesting = "2.10"
 julia = "1.10"
 
 [extras]
+BoundaryValueDiffEqMIRK = "1a22d4ce-7765-49ea-b6f2-13c8438986a6"
+DiffEqDevTools = "f3b72e0c-5b89-59e1-b016-84e28bfd966d"
 SciMLTesting = "09d9d899-5365-40a9-917a-5f67fddea283"
 Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
 SafeTestsets = "1bc83da4-3b8d-516f-aca4-4fe02f6d838f"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Pkg", "SafeTestsets", "Test"]
+test = ["BoundaryValueDiffEqMIRK", "DiffEqDevTools", "Pkg", "SafeTestsets", "Test"]
