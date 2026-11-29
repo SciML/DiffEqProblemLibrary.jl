@@ -67,108 +67,28 @@ DQ = zeros(Num, 4, 4)
 # DQ[4,3] = -0.5*2.626884879920526e2
 # DQ[4,4] = 0.5*4.217421837156818e2
 
-## Setup variables and initial conditions:
-
-# init
-#     Initial values: 'Close' to smooth motion,
-#     accelerations and multipliers consistent
-#     for linear stiffness term and no damping
-#     (ipar(1) = 0, ipar(2) = 0).
-@variables(
-    ϕ₁(t) = 0.0,
-    ϕ₂(t) = 0.0,
-    x₃(t) = 4.50016933e-1,
-    q₁(t) = 0.0,
-    q₂(t) = 0.0,
-    q₃(t) = 1.03339863e-5,
-    q₄(t) = 1.69327969e-5,
-    dϕ₁(t) = 1.5e2,
-    dϕ₂(t) = -7.499576703969453e1,
-    dx₃(t) = -2.68938671997904e-6,
-    dq₁(t) = 4.44896112581599e-1,
-    dq₂(t) = 4.63433931923867e-3,
-    dq₃(t) = -1.78591076000055e-6,
-    dq₄(t) = -2.68938671997904e-6,
-    ddϕ₁(t) = 0.0e0,
-    ddϕ₂(t) = -1.344541576709835e-3,
-    ddx₃(t) = -5.062194924490193e+3,
-    ddq₁(t) = -6.82972566598631e-5,
-    ddq₂(t) = 1.813207639590617e-20,
-    ddq₃(t) = -4.268463266810281e+0,
-    ddq₄(t) = 2.098339029337557e-1,
-    λ₁(t) = -6.552727150584648e-8,
-    λ₂(t) = 3.824589509350831e+2,
-    λ₃(t) = -4.635908708561371e-9,
-)
-
-
-# init1
-#     Initial values: 'Close' to smooth motion,
-#     accelerations and multipliers consistent
-#     for linear stiffness term and no damping
-#     (ipar(1) = 0, ipar(2) = 0).
-#@variables(
-#    t,
-#    ϕ₁(t)   = 0.0,
-#    ϕ₂(t)   = 0.0,
-#    x₃(t)   = .450016933,
-#    q₁(t)   = 0.0,
-#    q₂(t)   = 0.0,
-#    q₃(t)   =  .103339863e-4,
-#    q₄(t)   =  .169327969e-4,
-#    dϕ₁(t)  =  .150000000e+3,
-#    dϕ₂(t)  = -.749957670e+2,
-#    dx₃(t)  = -.268938672e-5,
-#    dq₁(t)  =  .444896105e0,
-#    dq₂(t)  =  .463434311e-2,
-#    dq₃(t)  = -.178591076e-5,
-#    dq₄(t)  = -.268938672e-5,
-#    ddϕ₁(t) = 0.0,
-#    ddϕ₂(t) = -1.344541576008661e-3,
-#    ddx₃(t) = -5.062194923138079e+3,
-#    ddq₁(t) = -6.833142732779555e-5,
-#    ddq₂(t) =  1.449382650173157e-8,
-#    ddq₃(t) = -4.268463211410861e+0,
-#    ddq₄(t) =  2.098334687947376e-1,
-#    λ₁(t)   = -6.397251492537153e-8,
-#    λ₂(t)   =  3.824589508329281e+2,
-#    λ₃(t)   = -4.376060460948886e-9,
-#    )
-
-# init2
-#     Initial values: On rigid motion trajectory,
-#     leading to strong oscillations.
-#     accelerations and multipliers consistent
-#     for linear stiffness term and no damping
-#     (ipar(1) = 0, ipar(2) = 0).
-#@variables(
-#    t,
-#    ϕ₁(t)   = 0.0,
-#    ϕ₂(t)   = 0.0,
-#    x₃(t)   = .4500e0,
-#    q₁(t)   = 0.0,
-#    q₂(t)   = 0.0,
-#    q₃(t)   = 0.0,
-#    q₄(t)   = 0.0,
-#    dϕ₁(t)  =  .150e+3,
-#    dϕ₂(t)  = -.750e+2,
-#    dx₃(t)  = 0.0,
-#    dq₁(t)  = 0.0,
-#    dq₂(t)  = 0.0,
-#    dq₃(t)  = 0.0,
-#    dq₄(t)  = 0.0,
-#    ddϕ₁(t) = 0.0,
-#    ddϕ₂(t) = 0.0,
-#    ddx₃(t) = -3.789473684210526e+3,
-#    ddq₁(t) = 0.0,
-#    ddq₂(t) = 0.0,
-#    ddq₃(t) = 1.924342105263158e+2,
-#    ddq₄(t) = 1.273026315789474e+3,
-#    λ₁(t)   = 0.0,
-#    λ₂(t)   = 2.863023157894737e+2,
-#    λ₃(t)   = 0.0,
-#    )
-
+# Prescribe only the independent elastic coordinates and velocities. The constraints
+# determine the remaining values during initialization.
+# Prefer q₄ as a differential state to avoid division by sin(ϕ₂) at the initial angle.
+@variables begin
+    ϕ₁(t), [guess = 0.0]
+    ϕ₂(t), [guess = 0.0, state_priority = -10]
+    x₃(t), [guess = 0.450016933]
+    q₁(t) = 0.0
+    q₂(t) = 0.0
+    q₃(t) = 1.03339863e-5
+    q₄(t) = 1.69327969e-5, [state_priority = 10]
+    dϕ₁(t), [guess = 150.0]
+    dϕ₂(t), [guess = -74.99576703969453, state_priority = -10]
+    dx₃(t), [guess = -2.68938671997904e-6]
+    dq₁(t) = 0.444896112581599
+    dq₂(t) = 0.00463433931923867
+    dq₃(t) = -1.78591076000055e-6
+    dq₄(t) = -2.68938671997904e-6, [state_priority = 10]
+    λ₁(t), [guess = -6.552727150584648e-8]
+    λ₂(t), [guess = 382.4589509350831]
+    λ₃(t), [guess = -4.635908708561371e-9]
+end
 
 # Define problem equations:
 
@@ -182,38 +102,9 @@ sinp12 = sin(ϕ₁ - ϕ₂)
 P = [ϕ₁, ϕ₂, x₃]
 Q = [q₁, q₂, q₃, q₄]
 X = [P..., Q...]
-# V = D.(P)
 V = [dϕ₁, dϕ₂, dx₃]
-# QD = D.(Q)
 QD = [dq₁, dq₂, dq₃, dq₄]
 DX = [V..., QD...]
-# DDX = D.(DX)
-DDX = [ddϕ₁, ddϕ₂, ddx₃, ddq₁, ddq₂, ddq₃, ddq₄]
-
-ivs = [
-    # Initial values velocity variables
-    D(ϕ₁) => Symbolics.getdefaultval(dϕ₁),
-    D(ϕ₂) => Symbolics.getdefaultval(dϕ₂),
-    D(x₃) => Symbolics.getdefaultval(dx₃),
-    D(q₁) => Symbolics.getdefaultval(q₁),
-    D(q₂) => Symbolics.getdefaultval(q₂),
-    D(q₃) => Symbolics.getdefaultval(q₃),
-    D(q₄) => Symbolics.getdefaultval(q₄),
-    # Initial values acceleration variables
-    D(DX[1]) => Symbolics.getdefaultval(ddϕ₁),
-    D(DX[2]) => Symbolics.getdefaultval(ddϕ₂),
-    D(DX[3]) => Symbolics.getdefaultval(ddx₃),
-    D(DX[4]) => Symbolics.getdefaultval(dq₁),
-    D(DX[5]) => Symbolics.getdefaultval(dq₂),
-    D(DX[6]) => Symbolics.getdefaultval(dq₃),
-    D(DX[7]) => Symbolics.getdefaultval(dq₄),
-    D(λ₁) => 0.0,
-    D(λ₂) => 0.0,
-    D(λ₃) => 0.0,
-]
-for I in 1:7
-    push!(ivs, D(DDX[I]) => 0.0)
-end
 
 # Evaluate scalar products and quadratic forms.
 c1TQ = dot(c1, Q)
@@ -334,57 +225,19 @@ end
 #    F[7] -= FACK*(0.5*Q[1]^2+2*Q[2]^2-2*FACB*Q[1]*Q[2])
 #end
 
-# Dynamics part II ( M*w - f + G(T)*lambda ).
-DELTA = zeros(Num, 7)
-for I in 1:7
-    DELTA[I] = dot(AM[:, I], DDX) +
-        - F[I] + GP[1, I] * λ₁ + GP[2, I] * λ₂ + GP[3, I] * λ₃
-end
+# Position-level holonomic constraints.
+PLC = [
+    l₁ * sinp1 + (l₂ + QKU) * sinp2 + QKV * cosp2,
+    x₃ - l₁ * cosp1 - (l₂ + QKU) * cosp2 + QKV * sinp2,
+    ϕ₁ - Ω * t,
+]
 
-# Acceleration level constraints.
-#ALC = zeros(Num, 3)
-#QDKU = KU > 0 ? QD[KU] : Num(0)
-#QDKV = KV > 0 ? QD[KV] : Num(0)
-#ALC = zeros(Num, 3)
-#ALC[1] = -l₁*sinp1*V[1]^2 - (l₂+QKU)*sinp2*V[2]^2 +
-#    2.0*V[2]*(cosp2*QDKU-sinp2*QDKV) - cosp2*V[2]^2*QKV
-#ALC[2] =  l₁*cosp1*V[1]^2 + (l₂+QKU)*cosp2*V[2]^2 +
-#    2.0*V[2]*(sinp2*QDKU+cosp2*QDKV) - sinp2*V[2]^2*QKV
-#ALC[3] = 0.0
-#for I = 1:7
-#    ALC[1] += GP[1,I]*DDX[I]
-#    ALC[2] += GP[2,I]*DDX[I]
-#    ALC[3] += GP[3,I]*DDX[I]
-#end
-
-## Velocity level constraints.
-#VLC = zeros(Num, 3)
-#VLC[1] = 0.0
-#VLC[2] = 0.0
-#VLC[3] = -Ω
-#for I = 1:7
-#    VLC[1] += GP[1,I]*DX[I]
-#    VLC[2] += GP[2,I]*DX[I]
-#    VLC[3] += GP[3,I]*DX[I]
-#end
-
-## Position level constraints.
-PLC = zeros(Num, 3)
-PLC[1] = l₁ * sinp1 + l₂ * sinp2 + QKU * sinp2 + QKV * cosp2
-PLC[2] = x₃ - l₁ * cosp1 - l₂ * cosp2 + -QKU * cosp2 + QKV * sinp2
-PLC[3] = ϕ₁ - Ω * t
-
-eqs = Symbolics.Equation[]
-for D in DELTA
-    push!(eqs, 0 ~ D)
-end
-for P in PLC
-    push!(eqs, 0 ~ P)
-end
-for I in 1:7
-    push!(eqs, D(X[I]) ~ DX[I])
-    push!(eqs, D(DX[I]) ~ DDX[I])
-end
+multipliers = [λ₁, λ₂, λ₃]
+eqs = [
+    D.(X) .~ DX
+    AM * D.(DX) .~ F - transpose(GP) * multipliers
+    zeros(3) .~ PLC
+]
 
 @mtkcompile sys = System(eqs, t)
 someprob = ODEProblem(sys, [], (0.0, 0.1))

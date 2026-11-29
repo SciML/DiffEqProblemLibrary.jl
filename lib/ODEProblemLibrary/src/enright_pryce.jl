@@ -574,15 +574,10 @@ end
 
 ne5prob = ODEProblem{false}(mtkcompile(ne5sys), y[1:2] .=> 0.0, (0, 20.0))
 
-cond = term(iseven, term(floor, Int, unwrap(t), type = Int), type = Bool)
-
-# Select branches when the generated right-hand side receives numeric values.
-nf_ifelse(condition::Bool, if_true, if_false) = ifelse(condition, if_true, if_false)
-
 nf1sys = let
     a = 0.1
     b = 2a * y[2] - (pi^2 + a^2) * y[1]
-    forcing = term(nf_ifelse, cond, 1, -1, type = Real)
+    forcing = term(ifelse, unwrap(mod(t, 2) < 1), 1, -1, type = Real)
     nf1eqs = [D(y[1]) ~ y[2], D(y[2]) ~ b + forcing]
     System(nf1eqs, t, name = :nf1)
 end
@@ -590,6 +585,8 @@ end
 nf1prob = ODEProblem{false}(mtkcompile(nf1sys), y[1:2] .=> 0.0, (0, 20.0))
 
 #=
+cond = term(iseven, term(floor, Int, unwrap(t), type = Int), type = Bool)
+
 nf2sys = let
     nf2eqs = [D(y[1]) ~ 55 - ifelse(cond, 2y[1]/2, y[1]/2)]
     System(nf2eqs, t, name = :nf2)
@@ -619,8 +616,8 @@ nf4prob = ODEProblem{false}(mtkcompile(nf4sys), [y[1] => 1.0], (0, 20.0))
 
 nf5sys = let
     c = sum(i -> cbrt(i)^4, 1:19)
-    p = sum(i -> cbrt(t - i)^4, 1:19)
-    nf5eqs = [D(y[1]) ~ inv(c) * Symbolics.derivative(p, t) * y[1]]
+    coefficient = (4 / (3c)) * sum(i -> cbrt(t - i), 1:19)
+    nf5eqs = [D(y[1]) ~ coefficient * y[1]]
     System(nf5eqs, t, name = :nf5)
 end
 

@@ -1,5 +1,8 @@
 using ModelingToolkit: ODEProblem
 using ModelingToolkit.Symbolics: diff2term
+import OrdinaryDiffEqNonlinearSolve # Enables the mass-matrix solver's nonlinear initialization.
+using OrdinaryDiffEqRosenbrock: Rodas5P
+using OrdinaryDiffEqRosenbrock.SciMLBase: successful_retcode
 using OrdinaryDiffEqTsit5: Tsit5, solve
 using SymbolicIndexingInterface: variable_index
 using Test
@@ -16,6 +19,10 @@ using Test
             indices = [variable_index(prob.f.sys, v) for v in examples.y[1:2]]
             @test prob.f(prob.u0, prob.p, 0.75)[indices] == [0.0, 1.0]
             @test prob.f(prob.u0, prob.p, 1.25)[indices] == [0.0, -1.0]
+
+            with_tgrad = ODEProblem{false}(prob.f.sys, examples.y[1:2] .=> 0.0, prob.tspan; tgrad = true)
+            @test with_tgrad.f.tgrad(with_tgrad.u0, with_tgrad.p, 0.75) == [0.0, 0.0]
+            @test with_tgrad.f.tgrad(with_tgrad.u0, with_tgrad.p, 1.25) == [0.0, 0.0]
         end
 
         @testset "NC5 initial acceleration" begin
@@ -50,6 +57,19 @@ using Test
             @test sol.t[end] == 20.0
             @test only(sol.u[end]) ≈ exp(-20) / 21 rtol = 3.0e-6
         end
+
+        @testset "NF5 RHS at integer times" begin
+            prob = examples.nf5prob
+            state = [2.0]
+            # The terms cancel in pairs at t = 10. The sums at t = 1 and t = 19
+            # have opposite signs and the same magnitude.
+            edge_rhs = only(state) * (4 / 3) * sum(cbrt, 1:18) / sum(i -> i^(4 / 3), 1:19)
+            for (t, reference) in ((1.0, -edge_rhs), (10.0, 0.0), (19.0, edge_rhs))
+                rhs = only(prob.f(state, prob.p, t))
+                @test isfinite(rhs)
+                @test rhs ≈ reference atol = 1.0e-14
+            end
+        end
     end
 
     @testset "Slider-crank" begin
@@ -59,5 +79,26 @@ using Test
         @test length(prob.u0) == 13
         @test prob.tspan == (0.0, 0.1)
         @test maximum(abs, prob[examples.PLC]) < 1.0e-10
+
+        sol = solve(prob, Rodas5P(); abstol = 1.0e-10, reltol = 1.0e-10, saveat = [0.0, 0.05, 0.1])
+        @test successful_retcode(sol)
+        @test sol.t == [0.0, 0.05, 0.1]
+        @test all(r -> maximum(abs, r) < 1.0e-10, sol[examples.PLC])
+
+        # Endpoint values from SOLUT in the IVP Test Set's crank.f.
+        reference = (
+            examples.ϕ₂ => -0.331173498825626,
+            examples.x₃ => 0.169737332842786,
+            examples.q₁ => 0.1893192899613509e-3,
+            examples.q₂ => 0.2375751249879174e-4,
+            examples.q₃ => -0.5323896770569702e-5,
+            examples.q₄ => -0.8363313279112129e-5,
+            examples.λ₁ => -62.32935833287916,
+            examples.λ₂ => -163.7920993367306,
+            examples.λ₃ => 25.29857947066878,
+        )
+        for (var, expected) in reference
+            @test sol[var][end] ≈ expected rtol = 1.0e-5
+        end
     end
 end
