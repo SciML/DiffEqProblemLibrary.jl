@@ -1,8 +1,8 @@
 using ModelingToolkit
 using ModelingToolkit: t_nounits as t, D_nounits as D
 using ModelingToolkit.Symbolics
-using Symbolics: unwrap
-using DiffEqBase, StaticArrays, LinearAlgebra
+using ModelingToolkit.Symbolics: unwrap
+using DiffEqBase, LinearAlgebra
 
 @variables y(t)[1:10]
 y = collect(y)
@@ -543,11 +543,14 @@ ne5prob = ODEProblem{false}(structural_simplify(ne5sys), y[1:2] .=> 0.0, (0, 20.
 
 cond = term(iseven, term(floor, Int, unwrap(t), type = Int), type = Bool)
 
+# Select branches when the generated right-hand side receives numeric values.
+nf_ifelse(condition::Bool, if_true, if_false) = ifelse(condition, if_true, if_false)
+
 nf1sys = let
     a = 0.1
     b = 2a * y[2] - (pi^2 + a^2) * y[1]
-    nf1eqs = [D(y[1]) ~ y[2],
-              D(y[2]) ~ b + ifelse(cond, 1, -1)]
+    forcing = term(nf_ifelse, cond, 1, -1, type = Real)
+    nf1eqs = [D(y[1]) ~ y[2], D(y[2]) ~ b + forcing]
     ODESystem(nf1eqs, t, name = :nf1)
 end
 
@@ -571,7 +574,9 @@ end
 nf3prob = ODEProblem{false}(structural_simplify(nf3sys), y[1:2] .=> 0.0, (0, 20.0))
 
 nf4sys = let
-    nf4eqs = [D(y[1]) ~ term(myifelse, t <= 10, -2/21 - (120 * (t - 5)) / (1 + 4 * (t - 5)^2), -2y[1], type=Real)]
+    early_rhs = -2 / 21 - 120 * (t - 5) / (1 + 4 * (t - 5)^2)
+    rhs = term(nf_ifelse, unwrap(t <= 10), unwrap(early_rhs), unwrap(-2y[1]), type = Real)
+    nf4eqs = [D(y[1]) ~ rhs]
     ODESystem(nf4eqs, t, name = :nf4)
 end
 
