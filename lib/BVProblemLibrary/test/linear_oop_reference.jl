@@ -1,4 +1,5 @@
 using BVProblemLibrary: prob_bvp_linear_2_oop, prob_bvp_linear_3, prob_bvp_linear_3_oop
+using BVProblemLibrary: prob_bvp_linear_8_oop, prob_bvp_linear_12_oop
 using Test: @test, @testset
 
 @testset "Problem 2 at nonunit parameter" begin
@@ -25,4 +26,14 @@ end
     prob_bvp_linear_3.f(du, u, p, 0.0)
     @test du ≈ [0.0, -π^2]
     @test prob_bvp_linear_3_oop.f(u, p, 0.0) ≈ [0.0, -π^2]
+end
+
+@testset "Problem 8 at large parameter" begin
+    @test prob_bvp_linear_8_oop.f.analytic(nothing, 1.0e17, 0.5) ≈ [1.5, 1.0]
+end
+
+@testset "Problem 12 at small parameter" begin
+    left, right = prob_bvp_linear_12_oop.tspan
+    @test prob_bvp_linear_12_oop.f.analytic(nothing, 1.0e-6, left) ≈ [-1.0, 0.0]
+    @test prob_bvp_linear_12_oop.f.analytic(nothing, 1.0e-6, right) ≈ [0.0, 1000.0]
 end

@@ -656,9 +656,11 @@ prob_bvp_linear_7_oop = BVProblem(
 ################### linear_bvp8 ############################
 function prob_bvp_linear_8_analytic(u, λ, t)
     a = 1 / λ
+    x = -t * a
+    denominator = expm1(-a)
     return [
-        (2 - exp(-a) - exp(-t * a)) / (1 - exp(-a)),
-        a * exp(-t * a) / (1 - exp(-a)),
+        1 + expm1(x) / denominator,
+        -a * exp(x) / denominator,
     ]
 end
 function prob_bvp_linear_8_f!(du, u, p, t)
@@ -1013,10 +1015,13 @@ prob_bvp_linear_11_oop = BVProblem(
 ################### linear_bvp12 ############################
 function prob_bvp_linear_12_analytic(u, λ, t)
     a = 1 / sqrt(λ)
+    # Divide the exponential terms by exp(2a) before evaluating them.
+    scale = exp((t - 1) * a)
+    reflected = -2 * (t + 1) * a
+    denominator = -expm1(-4 * a)
     return [
-        cos(π * t) + (exp((t + 1) * a) - exp((-t - 1) * a)) / (exp(2 * a) - exp(-2 * a)),
-        -π * sin(π * t) +
-            (a * exp((t + 1) * a) + a * exp((-t - 1) * a)) / (exp(2 * a) - exp(-2 * a)),
+        cos(π * t) - scale * expm1(reflected) / denominator,
+        -π * sin(π * t) + a * scale * (1 + exp(reflected)) / denominator,
     ]
 end
 prob_bvp_linear_12_f(t, u1, λ) = u1 - (1 + λ * π^2) * cos(π * t)
