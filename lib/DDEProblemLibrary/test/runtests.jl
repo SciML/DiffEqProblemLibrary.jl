@@ -16,6 +16,7 @@ if TEST_GROUP == "Core" || TEST_GROUP == "All"
         @test DDEProblemLibrary isa Module
     end
     @time @safetestset "RADAR5" include("radar5.jl")
+    @time @safetestset "DDETST E2" include("ddetst_e2.jl")
 end
 
 # Quality assurance: no undefined exports, stale dependencies, etc.
