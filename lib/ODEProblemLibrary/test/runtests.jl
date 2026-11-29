@@ -10,12 +10,16 @@ function activate_qa_env()
     return Pkg.instantiate()
 end
 
-# The Core test is simply that all of the examples build (load the module).
 if TEST_GROUP == "Core" || TEST_GROUP == "All"
     @time @testset "Load Tests" begin
         @test ODEProblemLibrary isa Module
     end
     @time @safetestset "Filament" include("filament.jl")
+
+    # Use a fresh process so the examples can load their own dependency versions.
+    project = joinpath(@__DIR__, "standalone")
+    script = joinpath(project, "runtests.jl")
+    @time run(`$(Base.julia_cmd()) --startup-file=no --project=$project -e 'using Pkg; Pkg.instantiate(); include(only(ARGS))' $script`)
 end
 
 # Quality assurance: no undefined exports, stale dependencies, etc.

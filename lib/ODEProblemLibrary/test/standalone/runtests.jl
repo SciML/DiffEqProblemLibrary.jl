@@ -1,0 +1,63 @@
+using ModelingToolkit: ODEProblem
+using ModelingToolkit.Symbolics: diff2term
+using OrdinaryDiffEqTsit5: Tsit5, solve
+using SymbolicIndexingInterface: variable_index
+using Test
+
+@testset "Standalone examples" begin
+    src = joinpath(@__DIR__, "..", "..", "src")
+
+    @testset "Enright–Pryce" begin
+        examples = Module(:EnrightPryceExamples)
+        Base.include(examples, joinpath(src, "enright_pryce.jl"))
+
+        @testset "NF1 forcing" begin
+            prob = examples.nf1prob
+            indices = [variable_index(prob.f.sys, v) for v in examples.y[1:2]]
+            @test prob.f(prob.u0, prob.p, 0.75)[indices] == [0.0, 1.0]
+            @test prob.f(prob.u0, prob.p, 1.25)[indices] == [0.0, -1.0]
+        end
+
+        @testset "NC5 initial acceleration" begin
+            prob = examples.nc5prob
+            du = prob.f(prob.u0, prob.p, first(prob.tspan))
+            velocities = diff2term.(first.(vec(examples.y0′)))
+            acceleration = [du[variable_index(examples.nc5sys, v)] for v in velocities]
+
+            # Inertial Newtonian accelerations minus the Sun's acceleration,
+            # calculated independently from the published C5 initial positions and masses.
+            reference = [
+                -0.08199352101507891 -0.025492805665643742 -0.004555636470139172 0.00314619177995651 0.001000665967106789
+                -0.08019118427187293 -0.02291720203573386 -0.0059184147537744095 -0.00026045289660826327 -0.001545410283195206
+                -0.03239921762000388 -0.008373139365033144 -0.002527210420061689 -0.0001873268586033629 -0.0008243937227819001
+            ]
+            @test acceleration ≈ vec(reference) rtol = 1.0e-12
+        end
+
+        @testset "NF4 reference solution" begin
+            prob = examples.nf4prob
+            @test prob.u0 == [1.0]
+            @test prob.tspan == (0.0, 20.0)
+            @test only(prob.f([1 / 21], prob.p, 10.0)) ≈ -2 / 21 - 600 / 101
+            @test only(prob.f([1 / 21], prob.p, 10.25)) ≈ -2 / 21
+
+            with_jac = ODEProblem{false}(prob.f.sys, [examples.y[1] => 1.0], prob.tspan; jac = true)
+            @test only(with_jac.f.jac(with_jac.u0, with_jac.p, 9.0)) == 0
+            @test only(with_jac.f.jac(with_jac.u0, with_jac.p, 11.0)) == -2
+
+            sol = solve(prob, Tsit5(); tstops = [10.0], abstol = 1.0e-16, reltol = 1.0e-10)
+            @test only(sol(10.0)) ≈ 1 / 21 rtol = 1.0e-7
+            @test sol.t[end] == 20.0
+            @test only(sol.u[end]) ≈ exp(-20) / 21 rtol = 3.0e-6
+        end
+    end
+
+    @testset "Slider-crank" begin
+        examples = Module(:SliderCrankExample)
+        Base.include(examples, joinpath(src, "m.jl"))
+        prob = examples.someprob
+        @test length(prob.u0) == 13
+        @test prob.tspan == (0.0, 0.1)
+        @test maximum(abs, prob[examples.PLC]) < 1.0e-10
+    end
+end
