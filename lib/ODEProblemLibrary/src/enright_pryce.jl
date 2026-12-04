@@ -495,7 +495,7 @@ ys′ = [
 ]
 y0 = y .=> reshape(ys, 3, 5)
 y0′ = D.(y) .=> reshape(ys′, 3, 5)
-# The orginal paper has t_f = 20, but 1000 looks way better
+# The original paper has t_f = 20, but 1000 looks way better
 nc5prob = ODEProblem{false}(nc5sys, [y0; y0′], (0, 20.0))
 
 @variables y(t)[1:4]
