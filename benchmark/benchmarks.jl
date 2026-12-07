@@ -1,10 +1,11 @@
 using Pkg
 # Monorepo: the libraries live in lib/ — develop them so we benchmark this
 # checkout's code, not the registered versions.
+# JumpProblemLibrary has no benchmarks, and developing a version outside the
+# benchmarked umbrella revision's compat bound makes the environment unresolvable.
 for lib in (
         "ODEProblemLibrary", "DAEProblemLibrary", "DDEProblemLibrary",
-        "SDEProblemLibrary", "JumpProblemLibrary", "BVProblemLibrary",
-        "NonlinearProblemLibrary",
+        "SDEProblemLibrary", "BVProblemLibrary", "NonlinearProblemLibrary",
     )
     Pkg.develop(path = joinpath(@__DIR__, "..", "lib", lib))
 end
