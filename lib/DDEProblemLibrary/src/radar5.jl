@@ -131,6 +131,26 @@ for ``t \\in [0, 10^{10}]`` with history function ``ϕ_1(0) = 1``, ``ϕ_2(t) = 0
 ``t \\in [-τ, 0]``, and ``ϕ_3(0) = 0``, where ``a = 0.04``, ``b = 10_000``,
 ``c = 3×10^7``, and ``τ = 0.01``.
 
+The delay and time span are those of the problem statement `ROBERTSON/Problem` distributed
+with RADAR5. The driver `ROBERTSON/dr-roberts.f` next to it instead runs ``τ = 0.001`` up
+to ``t = 10^{11}``.
+
+!!! warning
+
+    The slowly varying solution towards the steady state is unstable. Linearized in
+    ``u_2``, a perturbation ``δ`` satisfies
+
+    ```math
+    δ'(t) = - 2 c u_2(t) δ(t) - b u_3(t) δ(t - τ),
+    ```
+
+    and the delayed term takes over as ``u_3`` grows. A method that resolves the delay
+    therefore diverges long before the end of the time span: in `Float64` typically near
+    ``t = 8`` to ``10`` for ``τ = 0.01``, and near ``t = 20`` for ``τ = 0.001``. Following
+    the slowly varying solution up to ``t = 10^{10}`` relies on an implicit method like
+    the one in RADAR5, which takes steps much larger than ``τ`` and thereby damps the
+    unstable mode. Otherwise shorten the time span with `remake`.
+
 # References
 
 Guglielmi, N. and Hairer, E. (2001). Implementing Radau IIA methods for stiff delay
