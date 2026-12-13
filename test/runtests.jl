@@ -19,6 +19,24 @@ function qa_group()
     return @time @safetestset "ExplicitImports" include("qa/qa.jl")
 end
 
+function core_group()
+    return @testset "Local jump library resolution" begin
+        project = Base.active_project()
+        root = dirname(@__DIR__)
+        jump_path = joinpath(LIB_DIR, "JumpProblemLibrary")
+        mktempdir() do env
+            try
+                Pkg.activate(env)
+                Pkg.develop([Pkg.PackageSpec(path = root), Pkg.PackageSpec(path = jump_path)])
+                jump = only(pkg for pkg in values(Pkg.dependencies()) if pkg.name == "JumpProblemLibrary")
+                @test jump.source == jump_path
+            finally
+                Pkg.activate(project)
+            end
+        end
+    end
+end
+
 @time begin
     # Route a requested monorepo sublibrary test group to its local package.
     base_group, test_group = detect_sublibrary_group(GROUP, LIB_DIR)
@@ -29,15 +47,11 @@ end
             Pkg.test(base_group, julia_args = ["--check-bounds=auto", "--compiled-modules=yes", "--depwarn=yes"], force_latest_compatible_version = false, allow_reresolve = true)
         end
     else
-        # Root-package group dispatch. The previous runtests.jl ran the same
-        # ExplicitImports QA body for GROUP=All, GROUP=Core, and GROUP=QA. `run_tests`
-        # owns that routing: `qa` is the body, `all = ["QA"]` runs it under "All", and
-        # the "Core" umbrella expands to "QA" so GROUP=Core runs it too.
         run_tests(;
-            core = () -> nothing,
+            core = core_group,
             qa = qa_group,
-            all = ["QA"],
-            umbrellas = Dict("Core" => ["QA"]),
+            all = ["Core", "QA"],
+            umbrellas = Dict("Core" => ["Core", "QA"]),
         )
     end
 end # @time

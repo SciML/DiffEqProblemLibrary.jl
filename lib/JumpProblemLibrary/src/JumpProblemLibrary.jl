@@ -1,6 +1,7 @@
 module JumpProblemLibrary
 
 using SciMLBase: DiscreteProblem
+using SparseArrays: sparsevec
 
 # Jump Example Problems
 export prob_jump_dnarepressor, prob_jump_constproduct, prob_jump_nonlinrxs,
@@ -35,7 +36,7 @@ reactions first, then constant rate jumps:
     whose propensity is not of mass action form, with `rate(u, p, t)` the propensity.
   - `"jumps"`: `jumps(u, p, t)` returns the vector of all propensities, with
     mass action propensities `k * ∏ binomial(u[s], c)`.
-  - `"nu"`: dense state change vector of each jump.
+  - `"nu"`: state change vector of each jump. Diffusion networks use sparse vectors.
   - `"dep_graph"`: `dep_graph[j]` lists the jumps whose propensity changes when jump
     `j` fires, including `j`.
   - `"vartojumps_map"`: `vartojumps_map[s]` lists the jumps whose propensity
@@ -98,7 +99,8 @@ indices of the species its propensity depends on.
 """
 function network_data(
         species, reactant_stoich, net_stoich;
-        constant_rate_jumps = Tuple{Function, Vector{Pair{Int, Int}}, Vector{Int}}[]
+        constant_rate_jumps = Tuple{Function, Vector{Pair{Int, Int}}, Vector{Int}}[],
+        sparse_nu = false,
     )
     nspecies = length(species)
     crj_rates = [f for (f, _, _) in constant_rate_jumps]
@@ -112,12 +114,16 @@ function network_data(
         return vcat(props, [f(u, p, t) for f in crj_rates])
     end
 
-    nu = map(all_net_stoich) do ns
-        v = zeros(Int, nspecies)
-        for (s, c) in ns
-            v[s] = c
+    nu = if sparse_nu
+        [sparsevec(first.(ns), last.(ns), nspecies) for ns in all_net_stoich]
+    else
+        map(all_net_stoich) do ns
+            v = zeros(Int, nspecies)
+            for (s, c) in ns
+                v[s] = c
+            end
+            v
         end
-        v
     end
 
     vartojumps_map = [Int[] for _ in 1:nspecies]
@@ -429,7 +435,7 @@ function getDiffNetwork(N, K = 1.0)
         push!(reactions, [species[i + 1] => 1] => [species[i] => 1])
     end
     rates = fill(float(K), length(reactions))
-    return build_network(rates, 10.0, getDiffu0(N), species, reactions)
+    return build_network(rates, 10.0, getDiffu0(N), species, reactions; sparse_nu = true)
 end
 getDiffu0(N) = fill(10, N)
 """

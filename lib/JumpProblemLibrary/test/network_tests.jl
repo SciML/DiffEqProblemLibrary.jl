@@ -120,3 +120,18 @@ end
     @test propensities(diff3, [1, 2, 3]) == 2.0 .* [1, 2, 2, 3]
     @test diff3.prob_data["nu"] == [[-1, 1, 0], [1, -1, 0], [0, -1, 1], [0, 1, -1]]
 end
+
+@testset "Diffusion state change storage" begin
+    build_diffusion = prob_jump_diffnetwork.prob_data["network_func"]
+    n = 1_000
+    small = build_diffusion(n)
+    large = build_diffusion(2n)
+    rows = small.prob_data["nu"]
+    @test length(rows) == 2(n - 1)
+    @test all(row -> length(row) == n, rows)
+    @test rows[1][1:2] == [-1, 1]
+    @test rows[2][1:2] == [1, -1]
+    @test rows[end - 1][(n - 1):n] == [-1, 1]
+    @test rows[end][(n - 1):n] == [1, -1]
+    @test Base.summarysize(large) < 3 * Base.summarysize(small)
+end
