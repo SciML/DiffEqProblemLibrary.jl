@@ -101,4 +101,35 @@ using Test
             @test sol[var][end] ≈ expected rtol = 1.0e-5
         end
     end
+
+    @testset "ROBER DAE" begin
+        examples = Module(:RoberDAEExample)
+        Base.include(examples, joinpath(src, "rober_dae.jl"))
+        prob = examples.roberprob
+        sol = solve(prob, Rodas5P(); abstol = 1.0e-8, reltol = 1.0e-8, save_everystep = false)
+        @test successful_retcode(sol)
+        @test sol.t[end] == 1.0e5
+        @test sol[examples.y₁][end] ≈ 0.017865921 rtol = 1.0e-6
+    end
+
+    @testset "Andrews' squeezing mechanism" begin
+        examples = Module(:AndrewsExample)
+        Base.include(examples, joinpath(src, "andrews_mechanism.jl"))
+        prob = examples.andrewsprob
+        sol = solve(prob, Rodas5P(); abstol = 1.0e-8, reltol = 1.0e-8, save_everystep = false)
+        @test successful_retcode(sol)
+        @test sol.t[end] == 0.03
+        @test sol[examples.p1][end] ≈ 15.81077119629904 rtol = 1.0e-5
+    end
+
+    @testset "Thermal fluid pipe" begin
+        examples = Module(:ThermalFluidExample)
+        Base.include(examples, joinpath(src, "thermal_fluid.jl"))
+        prob = examples.thermalprob
+        @test length(prob.u0) == 40
+        sol = solve(prob, Rodas5P(); abstol = 1.0e-6, reltol = 1.0e-6, saveat = 100)
+        @test successful_retcode(sol)
+        @test sol.t[end] == 19 * 3600.0
+        @test sol[examples.thermalsys.pipe.outlet.T][end] ≈ 66.38244 atol = 1.0e-3
+    end
 end
