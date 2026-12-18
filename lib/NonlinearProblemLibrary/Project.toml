@@ -7,10 +7,10 @@ LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 
 [compat]
-LinearAlgebra = "1.6"
+LinearAlgebra = "1.10"
 Pkg = "1.10"
 SafeTestsets = "0.1"
-SciMLBase = "3"
+SciMLBase = "3.21"
 Test = "1"
 SciMLTesting = "2.10"
 julia = "1.10"
