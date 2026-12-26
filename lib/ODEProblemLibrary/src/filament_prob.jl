@@ -124,16 +124,6 @@ function stiffness_matrix!(f::AbstractFilamentCache)
     rmul!(A, -μ^4)
     return nothing
 end
-function update_separate_coordinates!(f::AbstractFilamentCache, r)
-    N, x, y, z = f.N, f.x, f.y, f.z
-    @inbounds for i in 1:length(x)
-        x[i] = r[3 * i - 2]
-        y[i] = r[3 * i - 1]
-        z[i] = r[3 * i]
-    end
-    return nothing
-end
-
 function update_united_coordinates!(f::AbstractFilamentCache, r)
     N, x, y, z = f.N, f.x, f.y, f.z
     @inbounds for i in 1:length(x)
