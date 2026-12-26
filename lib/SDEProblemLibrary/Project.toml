@@ -4,13 +4,11 @@ version = "1.2.5"
 
 [deps]
 DiffEqBase = "2b5f629d-d688-5b77-993f-72d75c75574e"
-RuntimeGeneratedFunctions = "7e49a35a-f44a-4d26-94aa-eba1b4ca6b47"
 SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 
 [compat]
 DiffEqBase = "7.5"
 Pkg = "1.10"
-RuntimeGeneratedFunctions = "0.5.19"
 SafeTestsets = "0.1"
 SciMLBase = "3.21"
 Test = "1.10"
