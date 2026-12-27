@@ -1,6 +1,6 @@
 module BVProblemLibrary
 
-using DiffEqBase: DiffEqBase, BVPFunction, BVProblem
+using SciMLBase: SciMLBase, BVPFunction, BVProblem
 using SpecialFunctions: SpecialFunctions, erf
 
 include("linear.jl")

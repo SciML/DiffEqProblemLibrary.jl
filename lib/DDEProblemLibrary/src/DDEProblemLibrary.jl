@@ -1,6 +1,6 @@
 module DDEProblemLibrary
 
-using DiffEqBase: DiffEqBase, DDEFunction, DDEProblem, remake
+using SciMLBase: SciMLBase, DDEFunction, DDEProblem, remake
 # DDE Example Problems
 
 # examples with constant delays

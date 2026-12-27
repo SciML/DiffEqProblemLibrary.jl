@@ -2,7 +2,7 @@ using ModelingToolkit
 using ModelingToolkit: t_nounits as t, D_nounits as D
 using ModelingToolkit.Symbolics
 using ModelingToolkit.Symbolics: unwrap
-using DiffEqBase, LinearAlgebra
+using LinearAlgebra
 
 @variables y(t)[1:10]
 y = collect(y)
