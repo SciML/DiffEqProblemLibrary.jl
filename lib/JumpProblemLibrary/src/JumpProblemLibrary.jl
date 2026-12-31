@@ -4,9 +4,6 @@ using Catalyst: Catalyst, @named, @parameters, @reaction_network, @species, Num,
     Reaction, ReactionSystem, complete, default_t, hill, make_empty_network,
     species, unknowns
 
-import RuntimeGeneratedFunctions
-RuntimeGeneratedFunctions.init(@__MODULE__)
-
 # Jump Example Problems
 export prob_jump_dnarepressor, prob_jump_constproduct, prob_jump_nonlinrxs,
     # examples mixing mass action and constant rate jumps

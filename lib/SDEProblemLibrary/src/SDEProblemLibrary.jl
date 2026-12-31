@@ -2,9 +2,6 @@ module SDEProblemLibrary
 
 using DiffEqBase: DiffEqBase, SDEFunction, SDEProblem
 
-import RuntimeGeneratedFunctions
-RuntimeGeneratedFunctions.init(@__MODULE__)
-
 #SDE Example Problems
 export prob_sde_wave, prob_sde_linear, prob_sde_cubic, prob_sde_2Dlinear,
     prob_sde_lorenz, prob_sde_2Dlinear, prob_sde_additive,
