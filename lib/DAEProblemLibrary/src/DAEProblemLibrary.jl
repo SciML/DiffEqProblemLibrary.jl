@@ -1,6 +1,6 @@
 module DAEProblemLibrary
 
-using DiffEqBase: DiffEqBase, DAEProblem
+using SciMLBase: SciMLBase, DAEProblem
 
 #DAE Example Problems
 export prob_dae_resrob, prob_dae_transamp

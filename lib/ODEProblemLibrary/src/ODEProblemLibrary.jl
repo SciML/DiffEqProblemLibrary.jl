@@ -1,6 +1,6 @@
 module ODEProblemLibrary
 
-using DiffEqBase: DiffEqBase, ODEFunction, ODEProblem
+using SciMLBase: SciMLBase, ODEFunction, ODEProblem
 using LinearAlgebra: LinearAlgebra, Diagonal, I, SymTridiagonal, diagind, ldiv!, lmul!, mul!,
     rmul!
 using Random: Random

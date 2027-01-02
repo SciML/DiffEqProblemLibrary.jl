@@ -3,12 +3,12 @@ uuid = "dfb8ca35-80a1-48ba-a605-84916a45b4f8"
 version = "0.1.8"
 
 [deps]
-DiffEqBase = "2b5f629d-d688-5b77-993f-72d75c75574e"
+SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 
 [compat]
-DiffEqBase = "7.5"
 Pkg = "1.10"
 SafeTestsets = "0.1"
+SciMLBase = "3"
 Test = "1.10"
 SciMLTesting = "2.10"
 julia = "1.10"

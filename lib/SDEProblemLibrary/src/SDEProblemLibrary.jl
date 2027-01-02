@@ -1,6 +1,6 @@
 module SDEProblemLibrary
 
-using DiffEqBase: DiffEqBase, SDEFunction, SDEProblem
+using SciMLBase: SciMLBase, SDEFunction, SDEProblem
 
 #SDE Example Problems
 export prob_sde_wave, prob_sde_linear, prob_sde_cubic, prob_sde_2Dlinear,
