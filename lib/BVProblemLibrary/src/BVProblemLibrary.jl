@@ -323,6 +323,32 @@ No analytical solution
 """
 measles = BVProblem(measles_function, [0, 0, 0], measles_tspan)
 
+################### elastica ############################
+function elastica_f!(du, u, p, t)
+    ψ = u[1]
+    ψ′ = u[2]
+    du[1] = ψ′
+    du[2] = p[1] * sin(ψ) - p[2] * cos(ψ)
+    du[3] = cos(ψ)
+    return du[4] = sin(ψ)
+end
+function elastica_bc!(residual, sol, p, t)
+    u_a, u_b = sol(first(t)), sol(last(t))
+    residual[1] = u_a[3]
+    residual[2] = u_a[4]
+    residual[3] = u_b[4]
+    return residual[4] = u_b[2]
+end
+elastica_tspan = (0, 1)
+
+# Use a small positive angle to perturb the straight configuration.
+@doc raw"""
+    TODO: add docs for elastica
+"""
+elastica = BVProblem(
+    elastica_f!, elastica_bc!, [0.1, 0.0, 0.0, 0.0], elastica_tspan, [-10.0, 0.0]
+)
+
 # Linear BVP Example Problems
 export prob_bvp_linear_1, prob_bvp_linear_2, prob_bvp_linear_3, prob_bvp_linear_4,
     prob_bvp_linear_5,
@@ -342,5 +368,7 @@ export prob_bvp_nonlinear_1, prob_bvp_nonlinear_2, prob_bvp_nonlinear_3,
     prob_bvp_nonlinear_14, prob_bvp_nonlinear_15
 
 export flat_moon, flat_earth, flat_earth_drag, measles
+
+export elastica #, bigon, gridshell
 
 end # module BVProblemLibrary
